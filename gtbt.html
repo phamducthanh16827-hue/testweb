@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise For Thành</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700;900&display=swap');
+
+        :root {
+            --bg-pink: #ffdeeb;
+            --bg-blue: #e8f0fe;
+            --main-pink: #ff4d6d;
+            --main-blue: #00b4d8;
+            --text-dark: #2b2d42;
+            --card-bg: rgba(255, 255, 255, 0.88);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffccd5 0%, #bde0fe 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            user-select: none;
+        }
+
+        .screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+        }
+
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95) translateY(10px);
+        }
+
+        /* --- STAGE 0: LOADER --- */
+        #loading-screen { background-color: var(--bg-pink); z-index: 100; }
+        .loading-heart { font-size: 60px; margin-bottom: 25px; animation: pulseHeart 1s infinite alternate ease-in-out; }
+        @keyframes pulseHeart {
+            0% { transform: scale(1); filter: drop-shadow(0 2px 5px rgba(255,77,109,0.2)); }
+            100% { transform: scale(1.2) rotate(10deg); filter: drop-shadow(0 8px 15px rgba(255,77,109,0.4)); }
+        }
+        .progress-box { width: 300px; background: #fff; border-radius: 25px; padding: 5px; box-shadow: 0 8px 25px rgba(255, 77, 109, 0.15); }
+        .progress-bar { height: 20px; background: linear-gradient(90deg, #ff758f, var(--main-pink)); width: 0%; border-radius: 20px; position: relative; transition: width 0.1s linear; }
+        .progress-bar::after { content: '🌸'; position: absolute; right: -8px; top: -6px; font-size: 16px; }
+        .loading-text { margin-top: 15px; color: var(--main-pink); font-weight: 700; font-size: 16px; letter-spacing: 2px; }
+
+        /* --- STAGE 1: WELCOME --- */
+        #welcome-screen { background: linear-gradient(135deg, #fff0f3 0%, #e6f2ff 100%); cursor: pointer; z-index: 50; }
+        .welcome-animated-box { text-align: center; animation: floatWelcome 3s infinite alternate ease-in-out; padding: 20px; }
+        @keyframes floatWelcome { 0% { transform: translateY(0); } 100% { transform: translateY(-15px); } }
+        .welcome-title { font-size: 42px; font-weight: 900; background: linear-gradient(45deg, var(--main-pink), var(--main-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 15px; }
+        .welcome-sub { color: var(--text-dark); font-size: 18px; font-weight: 700; margin-bottom: 40px; opacity: 0.8; }
+        .tap-hint { display: inline-block; background: white; color: var(--main-pink); padding: 12px 30px; border-radius: 30px; font-weight: 900; font-size: 15px; box-shadow: 0 10px 25px rgba(255, 77, 109, 0.2); animation: blinkHint 1.5s infinite ease-in-out; }
+        @keyframes blinkHint { 0%, 100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); box-shadow: 0 10px 30px rgba(0, 180, 216, 0.3); } }
+
+        /* --- STAGE 2: FIREWORKS --- */
+        #fireworks-screen {
+            background-color: #0d0614; 
+            z-index: 40;
+            transition: opacity 1.5s ease;
+        }
+        #fireworks-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+        /* --- STAGE 3: PROFILE CARD --- */
+        #profile-screen {
+            z-index: 20;
+            overflow-y: auto;
+            padding: 40px 20px;
+            justify-content: flex-start;
+        }
+        .profile-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            width: 380px;
+            max-width: 95%;
+            padding: 35px 25px;
+            border-radius: 35px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.8) translateY(30px);
+            transition: all 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            margin: auto; 
+        }
+        .profile-card.reveal { opacity: 1; transform: scale(1) translateY(0); }
+        .avatar-wrapper { position: relative; width: 130px; height: 130px; margin: 0 auto 15px auto; }
+        .avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid #fff; box-shadow: 0 10px 25px rgba(255, 117, 143, 0.3); }
+        .deco-star { position: absolute; font-size: 24px; animation: spinDeco 3s infinite linear; }
+        .ds-1 { top: -5px; left: -10px; }
+        .ds-2 { bottom: 5px; right: -10px; animation-delay: 1.5s; }
+        @keyframes spinDeco { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.2); } 100% { transform: rotate(360deg) scale(1); } }
+        
+        .birthday-title { color: var(--main-pink); font-size: 28px; font-weight: 900; margin-bottom: 5px; }
+        .birthday-date {
+            display: inline-block;
+            background: linear-gradient(45deg, var(--main-blue), #bde0fe);
+            color: #fff;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(0, 180, 216, 0.3);
+        }
+        
+        .hobbies-section { background: #ffffff; border-radius: 24px; padding: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.02); text-align: left; margin-bottom: 20px; margin-top: 10px;}
+        .hobbies-section h3 { font-size: 16px; color: var(--main-blue); text-align: center; margin-bottom: 12px; font-weight: 900; letter-spacing: 0.5px; }
+        .hobby-item { background: #f0f7ff; padding: 9px 14px; border-radius: 12px; margin-bottom: 8px; color: var(--text-dark); font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 10px; transition: all 0.3s ease; }
+        .hobby-item:last-child { margin-bottom: 0; }
+        .hobby-item:hover { transform: translateX(6px); background: #ffeef2; color: var(--main-pink); }
+        
+        .social-container { display: flex; justify-content: center; gap: 15px; }
+        .social-btn { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; text-decoration: none; color: white; font-size: 18px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: all 0.3s ease; }
+        .social-btn:hover { transform: translateY(-4px) scale(1.1); }
+        .btn-fb { background-color: var(--fb-color); }
+        .btn-zalo { background-color: var(--zl-color); font-weight: 900; font-size: 12px; font-family: sans-serif; }
+
+        .ambient-particle { position: fixed; color: rgba(255, 255, 255, 0.4); pointer-events: none; z-index: 1; animation: floatUp 6s linear infinite; }
+        @keyframes floatUp { 0% { transform: translateY(105vh) scale(0.5); opacity: 0; } 10% { opacity: 0.6; } 90% { opacity: 0.6; } 100% { transform: translateY(-10vh) scale(1.2) rotate(180deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <!-- STAGE 0: LOADER -->
+    <div id="loading-screen" class="screen">
+        <div class="loading-heart">💖</div>
+        <div class="progress-box">
+            <div class="progress-bar" id="bar"></div>
+        </div>
+        <div class="loading-text" id="percent-text">0% - LOADING SURPRISE...</div>
+    </div>
+
+    <!-- STAGE 1: WELCOME -->
+    <div id="welcome-screen" class="screen hidden" onclick="startExperience()">
+        <div class="welcome-animated-box">
+            <h1 class="welcome-title">Xin Chào Bạn</h1>
+            <p class="welcome-sub">Chúc Bạn Một Ngày Tốt Lành :></p>
+            <div class="tap-hint">👉 Nhấn Vào Đây 👈</div>
+        </div>
+    </div>
+
+    <!-- STAGE 2: FIREWORKS -->
+    <div id="fireworks-screen" class="screen hidden">
+        <canvas id="fireworks-canvas"></canvas>
+    </div>
+
+    <!-- STAGE 3: PROFILE CARD -->
+    <div id="profile-screen" class="screen hidden">
+        <div class="profile-card" id="birthday-card">
+            <div class="avatar-wrapper">
+                <img class="avatar-img" id="user-avatar" src="" alt="Avatar">
+                <div class="deco-star ds-1">✨</div>
+                <div class="deco-star ds-2">🎈</div>
+            </div>
+
+            <h1 class="birthday-title" id="user-name">Soli</h1>
+            
+            <div class="birthday-date" id="user-birthday"></div>
+
+            <div class="hobbies-section">
+                <h3>🎀 SỞ THÍCH CÁ NHÂN 🎀</h3>
+                <ul>
+                    <li class="hobby-item"><span>💻</span> <span>Chơi Game</span></li>
+                </ul>
+            </div>
+
+            <div class="social-container">
+                <a href="#" target="_blank" class="social-btn btn-fb" id="btn-fb" title="Facebook">
+                    <i class="fab fa-facebook-f"></i>
+                </a>
+                <a href="#" target="_blank" class="social-btn btn-zalo" id="btn-zalo" title="Zalo">
+                    Zalo
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // CẤU HÌNH THÔNG TIN CHÍNH
+        // ==========================================
+        const USER_CONFIG = {
+            avatar: "https://stickershop.line-scdn.net/stickershop/v1/product/26746296/LINEStorePC/main.png?v=1", 
+            birthDay: "20",       
+            birthMonth: "07",     
+            birthYear: "2006",    
+            facebook: "https://facebook.com/", 
+            zalo: "0123456789" 
+        };
+        // ==========================================
+
+        document.getElementById("user-avatar").src = USER_CONFIG.avatar;
+        document.getElementById("btn-fb").href = USER_CONFIG.facebook;
+        document.getElementById("btn-zalo").href = `https://zalo.me/${USER_CONFIG.zalo}`;
+        document.getElementById("user-birthday").innerText = `🎂 Ngày sinh: ${USER_CONFIG.birthDay}/${USER_CONFIG.birthMonth}/${USER_CONFIG.birthYear}`;
+
+        function createAmbientParticles() {
+            const container = document.getElementById('welcome-screen');
+            const icons = ['🌸', '✨', '🎈', '💖', '☁️', '⭐'];
+            setInterval(() => {
+                const particle = document.createElement('div');
+                particle.className = 'ambient-particle';
+                particle.innerText = icons[Math.floor(Math.random() * icons.length)];
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.fontSize = Math.random() * 15 + 15 + 'px';
+                particle.style.animationDuration = Math.random() * 3 + 4 + 's';
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 7000);
+            }, 500);
+        }
+
+        let progress = 0;
+        const loadInterval = setInterval(() => {
+            progress += Math.floor(Math.random() * 12) + 4;
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(loadInterval);
+                setTimeout(() => {
+                    document.getElementById('loading-screen').style.opacity = '0';
+                    setTimeout(() => {
+                        document.getElementById('loading-screen').style.display = 'none';
+                        document.getElementById('welcome-screen').classList.remove('hidden');
+                        createAmbientParticles();
+                    }, 800);
+                }, 400);
+            }
+            document.getElementById('bar').style.width = progress + '%';
+            document.getElementById('percent-text').innerText = progress + '% - LOADING SURPRISE...';
+        }, 120);
+
+        function startExperience() {
+            document.getElementById('welcome-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('welcome-screen').style.display = 'none';
+                const fwScreen = document.getElementById('fireworks-screen');
+                fwScreen.classList.remove('hidden');
+                runTextFireworks();
+            }, 800);
+        }
+
+        // --- HỆ THỐNG PHÁO HOA KÉP (CHỮ + NỀN) ---
+        function runTextFireworks() {
+            const canvas = document.getElementById('fireworks-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            let mainRocket = null;
+            let textParticles = [];
+            let extraRockets = [];
+            let extraParticles = [];
+            
+            let phase = 0; // 0: chờ, 1: pháo chính bay, 2: bung chữ + nổ nền, 3: kết thúc
+            let frameCount = 0;
+
+            const rainbowColors = ['#ff4d6d', '#00b4d8', '#ffc6ff', '#ffd6a5', '#9bf6ff', '#caffbf', '#fdffb6'];
+            const textString = `${USER_CONFIG.birthDay} / ${USER_CONFIG.birthMonth} / ${USER_CONFIG.birthYear}`;
+
+            // Cục pháo hoa bự văng ra chữ
+            class MainRocket {
+                constructor() {
+                    this.x = canvas.width / 2;
+                    this.y = canvas.height;
+                    this.targetY = canvas.height * 0.35; 
+                    this.speed = 9;
+                    this.exploded = false;
+                }
+                update() {
+                    this.y -= this.speed;
+                    if (this.y <= this.targetY) this.exploded = true;
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = '#fff';
+                    ctx.fill();
+                }
+            }
+
+            // Pháo hoa phụ họa xung quanh
+            class SideRocket {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = canvas.height;
+                    this.targetY = Math.random() * (canvas.height * 0.5) + canvas.height * 0.1;
+                    this.speed = Math.random() * 4 + 7;
+                    this.color = rainbowColors[Math.floor(Math.random() * rainbowColors.length)];
+                    this.radius = 2.5;
+                    this.exploded = false;
+                }
+                update() {
+                    this.y -= this.speed;
+                    if (this.y <= this.targetY) this.exploded = true;
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                }
+            }
+
+            // Hạt của pháo hoa chữ
+            class TextParticle {
+                constructor(startX, startY, targetX, targetY, char, color) {
+                    this.x = startX; this.y = startY;
+                    this.tx = targetX; this.ty = targetY;
+                    this.char = char; this.color = color;
+                    
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 18 + 5;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    
+                    this.timer = 0;
+                    this.fallTime = 160 + Math.random() * 30; // Chữ dừng trên không ~2.5s
+                    this.alpha = 1;
+                }
+                update() {
+                    this.timer++;
+                    if (this.timer < this.fallTime) {
+                        this.x += this.vx; this.y += this.vy;
+                        this.vx *= 0.82; this.vy *= 0.82;
+                        this.x += (this.tx - this.x) * 0.1;
+                        this.y += (this.ty - this.y) * 0.1;
+                    } else {
+                        this.vy += 0.15; // Rơi xuống mượt mà
+                        this.y += this.vy;
+                        this.x += Math.sin(this.timer * 0.1) * 0.5; 
+                        this.alpha = Math.max(0, 1 - (this.timer - this.fallTime) * 0.015);
+                    }
+                    return this.y < canvas.height + 50 && this.alpha > 0;
+                }
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.fillStyle = this.color;
+                    const fontSize = Math.min(50, (canvas.width * 0.85) / textString.length);
+                    ctx.font = `900 ${fontSize}px 'Quicksand', sans-serif`;
+                    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                    ctx.fillText(this.char, this.x, this.y);
+                    ctx.restore();
+                }
+            }
+
+            // Hạt bung ra từ pháo hoa nền (SideParticles) và kim tuyến (Sparkles)
+            class NormalParticle {
+                constructor(x, y, color) {
+                    this.x = x; this.y = y;
+                    this.color = Math.random() > 0.8 ? '#ffffff' : color;
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 5 + 1;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.alpha = 1;
+                }
+                update() {
+                    this.vx *= 0.95; this.vy *= 0.95;
+                    this.vy += 0.04; 
+                    this.x += this.vx; this.y += this.vy;
+                    this.alpha -= 0.015;
+                    return this.alpha > 0;
+                }
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath(); ctx.arc(this.x, this.y, Math.random() * 1.5 + 1, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            function explodeText(x, y) {
+                const fontSize = Math.min(50, (canvas.width * 0.85) / textString.length);
+                ctx.font = `900 ${fontSize}px 'Quicksand', sans-serif`;
+                
+                const totalWidth = ctx.measureText(textString).width;
+                let currentX = (canvas.width / 2) - (totalWidth / 2);
+                
+                for (let i = 0; i < textString.length; i++) {
+                    const char = textString[i];
+                    const charWidth = ctx.measureText(char).width;
+                    if (char !== ' ') {
+                        const targetX = currentX + charWidth / 2;
+                        const color = rainbowColors[i % rainbowColors.length];
+                        textParticles.push(new TextParticle(x, y, targetX, y, char, color));
+                    }
+                    currentX += charWidth;
+                }
+
+                // Vài hạt kim tuyến rớt quanh chữ cho giống clip
+                for(let i = 0; i < 40; i++) {
+                    extraParticles.push(new NormalParticle(x, y, rainbowColors[Math.floor(Math.random() * rainbowColors.length)]));
+                }
+            }
+
+            function loop() {
+                if (phase === 3) return;
+                frameCount++;
+                
+                // Nền mờ tạo hiệu ứng Motion Blur
+                ctx.fillStyle = 'rgba(13, 6, 20, 0.2)'; 
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // --- PHASE 1: Pháo chính bay lên ---
+                if (phase === 0 && frameCount > 30) {
+                    mainRocket = new MainRocket();
+                    phase = 1;
+                }
+
+                if (phase === 1) {
+                    mainRocket.update();
+                    mainRocket.draw();
+                    
+                    // Thỉnh thoảng nổ pháo hoa nền phụ họa
+                    if (Math.random() < 0.03) extraRockets.push(new SideRocket());
+
+                    if (mainRocket.exploded) {
+                        phase = 2;
+                        explodeText(mainRocket.x, mainRocket.y);
+                        mainRocket = null;
+                        
+                        // Kích nổ 8 trái pháo hoa cùng lúc để chúc mừng lúc hiện chữ
+                        for(let i=0; i<8; i++) extraRockets.push(new SideRocket());
+                    }
+                }
+
+                // --- PHASE 2: Chữ + Pháo nền hoạt động ---
+                if (phase >= 1 && phase <= 2) {
+                    // Cứ tiếp tục bắn pháo hoa bùm chéo ở nền
+                    if (phase === 2 && Math.random() < 0.05) {
+                        extraRockets.push(new SideRocket());
+                    }
+
+                    // Cập nhật pháo hoa bay lên
+                    extraRockets = extraRockets.filter(r => {
+                        r.update();
+                        r.draw();
+                        if (r.exploded) {
+                            let pCount = Math.floor(Math.random() * 20) + 15;
+                            for (let i=0; i<pCount; i++) {
+                                extraParticles.push(new NormalParticle(r.x, r.y, r.color));
+                            }
+                            return false;
+                        }
+                        return true;
+                    });
+
+                    // Cập nhật các hạt vỡ nhỏ của nền
+                    extraParticles = extraParticles.filter(p => {
+                        const alive = p.update();
+                        if (alive) p.draw();
+                        return alive;
+                    });
+                }
+
+                // Cập nhật dòng chữ
+                if (phase === 2) {
+                    let textAlive = false;
+                    textParticles.forEach(p => {
+                        if (p.update()) {
+                            p.draw();
+                            textAlive = true;
+                        }
+                    });
+                    
+                    // Khi dòng chữ đã rụng lả tả và biến mất
+                    if (!textAlive) {
+                        phase = 3;
+                        transitionToProfile();
+                    }
+                }
+                
+                requestAnimationFrame(loop);
+            }
+            
+            requestAnimationFrame(loop);
+        }
+
+        // Chuyển trang Profile
+        function transitionToProfile() {
+            const fwScreen = document.getElementById('fireworks-screen');
+            const profileScreen = document.getElementById('profile-screen');
+            
+            fwScreen.style.opacity = '0'; 
+            
+            setTimeout(() => {
+                fwScreen.style.display = 'none';
+                profileScreen.classList.remove('hidden');
+                document.getElementById('birthday-card').classList.add('reveal');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
